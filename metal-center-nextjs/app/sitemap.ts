@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { fetchArticles } from "@/lib/cms";
 
 // این فایل به‌صورت خودکار در آدرس /sitemap.xml در دسترس گوگل قرار می‌گیرد.
-// صفحه‌های ثابت را به لیست routes اضافه کنید. مقاله‌های مرکز دانش خودکار از پنل خوانده می‌شوند.
+// صفحه‌های ثابت را به لیست routes اضافه کنید. مقاله‌های پنل خودکار خوانده می‌شوند.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://metalcenterco.ir"; // بعداً با دامنه‌ی نهایی جایگزین شود
 
@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/rfq",
     "/factories",
     "/knowledge",
+    "/knowledge/steel-plate-weight",
     "/steel-weight-calculator",
     "/services",
     "/export",
