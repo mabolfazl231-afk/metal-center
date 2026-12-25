@@ -6,10 +6,39 @@ import PageBanner from "@/components/PageBanner";
 export const metadata = { title: "مرکز دانش آهن‌آلات", description: "راهنمای خرید، تحلیل بازار و استانداردهای صنعت آهن‌آلات." };
 export const revalidate = 60;
 
+// مقاله‌های ثابت که محتوایشان داخل کد است (مثل مقاله‌ی وزن ورق)
+type Card = {
+  id: string;
+  href: string;
+  title: string;
+  tag: string;
+  color: string;
+  date: string;
+  time: string;
+  excerpt: string;
+  cover: string | null;
+  linkable: boolean;
+};
+
+const STATIC_ARTICLES: Card[] = [
+  {
+    id: "static-steel-plate-weight",
+    href: "/knowledge/steel-plate-weight",
+    title: "محاسبه وزن ورق فولادی بدون باسکول؛ آموزش فرمول و روش محاسبه آنلاین",
+    tag: "راهنمای خرید",
+    color: "#0A3D91",
+    date: "",
+    time: "۵ دقیقه",
+    excerpt: "وزن ورق فولادی را بدون باسکول با فرمول ساده حساب کنید: طول × عرض × ضخامت × ۷٫۸۵.",
+    cover: "/knowledge/steel-weight-banner-16-9.png",
+    linkable: true,
+  },
+];
+
 export default async function KnowledgePage() {
   const [db, page] = await Promise.all([fetchArticles(), fetchPage("knowledge")]);
-  // هر مقاله به یک شکل یکسان تبدیل می‌شود تا نمایش یکی باشد
-  const list = db
+
+  const dbCards: Card[] = db
     ? db.map((a) => ({
         id: a.id,
         href: `/knowledge/${a.slug || a.id}`,
@@ -34,6 +63,8 @@ export default async function KnowledgePage() {
         cover: null,
         linkable: false,
       }));
+
+  const list = [...STATIC_ARTICLES, ...dbCards];
 
   return (
     <div className="mx-auto max-w-[1240px] px-6 py-10">
