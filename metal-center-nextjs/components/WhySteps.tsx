@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 import { ShieldCheck, Zap, Wallet, Headphones, ClipboardList, FileSearch, FileCheck2, CreditCard, Truck } from "lucide-react";
 
 const WHY_ITEMS = [
@@ -111,7 +111,7 @@ export function BuyingSteps() {
               <motion.div
                 whileHover={{ y: -4, scale: 1.08 }}
                 className="icon-3d mb-4 flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#EAF0F8] dark:border-white/[0.02]"
-                style={{ "--tile": "#0A3D91" } as CSSProperties}
+                style={{ "--tile": "#0A3D91" } as MotionStyle}
               >
                 <s.icon size={22} />
               </motion.div>
