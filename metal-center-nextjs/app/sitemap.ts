@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { fetchArticles } from "@/lib/cms";
 
 // این فایل به‌صورت خودکار در آدرس /sitemap.xml در دسترس گوگل قرار می‌گیرد.
-// وقتی صفحه‌ی جدیدی اضافه کردید، آدرسش را به همین لیست اضافه کنید.
-export default function sitemap(): MetadataRoute.Sitemap {
+// صفحه‌های ثابت را به لیست routes اضافه کنید. مقاله‌های مرکز دانش خودکار از پنل خوانده می‌شوند.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = "https://metalcenterco.ir"; // بعداً با دامنه‌ی نهایی جایگزین شود
 
   const routes = [
@@ -19,10 +20,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact",
   ];
 
-  return routes.map((route) => ({
-    url: `${base}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === "/prices" ? "hourly" : "weekly",
-    priority: route === "" ? 1 : 0.7,
-  }));
+  const articles = (await fetchArticles()) ?? [];
+
+  return [
+    ...routes.map((route) => ({
+      url: `${base}${route}`,
+      lastModified: new Date(),
+      changeFrequency: route === "/prices" ? ("hourly" as const) : ("weekly" as const),
+      priority: route === "" ? 1 : 0.7,
+    })),
+    ...articles.map((a) => ({
+      url: `${base}/knowledge/${encodeURIComponent(a.slug || a.id)}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
 }

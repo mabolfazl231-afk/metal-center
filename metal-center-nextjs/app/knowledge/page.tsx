@@ -10,8 +10,30 @@ export default async function KnowledgePage() {
   const [db, page] = await Promise.all([fetchArticles(), fetchPage("knowledge")]);
   // هر مقاله به یک شکل یکسان تبدیل می‌شود تا نمایش یکی باشد
   const list = db
-    ? db.map((a) => ({ id: a.id, title: a.title, tag: a.tag, time: `${toFa(a.read_minutes)} دقیقه`, excerpt: a.excerpt, body: a.body, cover: a.cover_url, linkable: true }))
-    : fallbackArticles.map((a) => ({ id: a.title, title: a.title, tag: a.tag, time: a.time, excerpt: "", body: "", cover: null, linkable: false }));
+    ? db.map((a) => ({
+        id: a.id,
+        href: `/knowledge/${a.slug || a.id}`,
+        title: a.title,
+        tag: a.tag,
+        color: a.color?.trim() || "",
+        date: a.date_label || "",
+        time: `${toFa(a.read_minutes)} دقیقه`,
+        excerpt: a.excerpt,
+        cover: a.cover_url,
+        linkable: true,
+      }))
+    : fallbackArticles.map((a) => ({
+        id: a.title,
+        href: "",
+        title: a.title,
+        tag: a.tag,
+        color: "",
+        date: "",
+        time: a.time,
+        excerpt: "",
+        cover: null,
+        linkable: false,
+      }));
 
   return (
     <div className="mx-auto max-w-[1240px] px-6 py-10">
@@ -24,12 +46,15 @@ export default async function KnowledgePage() {
         {list.map((a) => (
           <article key={a.id} className="overflow-hidden rounded-card border border-border-light bg-white shadow-soft dark:border-border-dark dark:bg-surface-dark">
             {a.linkable ? (
-              <Link href={`/knowledge/${a.id}`} className="relative block h-[150px] bg-gradient-to-br from-[#EAF0FA] to-[#DCE7FA]">
+              <Link href={a.href} className="relative block h-[150px] bg-gradient-to-br from-[#EAF0FA] to-[#DCE7FA]">
                 {a.cover && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={a.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={a.cover} alt={a.title} className="absolute inset-0 h-full w-full object-cover" />
                 )}
-                <span className="absolute start-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-blue">
+                <span
+                  className="absolute start-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold text-blue"
+                  style={a.color ? { color: a.color, border: `1px solid ${a.color}` } : undefined}
+                >
                   {a.tag}
                 </span>
               </Link>
@@ -43,7 +68,7 @@ export default async function KnowledgePage() {
             <div className="p-4">
               {a.linkable ? (
                 <h3 className="mb-2 text-sm font-bold leading-6">
-                  <Link href={`/knowledge/${a.id}`} className="hover:text-blue">
+                  <Link href={a.href} className="hover:text-blue">
                     {a.title}
                   </Link>
                 </h3>
@@ -51,9 +76,12 @@ export default async function KnowledgePage() {
                 <h3 className="mb-2 text-sm font-bold leading-6">{a.title}</h3>
               )}
               {a.excerpt && <p className="mb-2 text-[12.5px] leading-6 text-ink/60 dark:text-white/50">{a.excerpt}</p>}
-              <div className="text-[11.5px] text-ink/50 dark:text-white/40">{a.time} مطالعه</div>
+              <div className="flex flex-wrap gap-2 text-[11.5px] text-ink/50 dark:text-white/40">
+                {a.date && <span>{a.date}</span>}
+                <span>{a.time} مطالعه</span>
+              </div>
               {a.linkable && (
-                <Link href={`/knowledge/${a.id}`} className="mt-3 inline-block text-xs font-bold text-blue">
+                <Link href={a.href} className="mt-3 inline-block text-xs font-bold text-blue">
                   خواندن مقاله ←
                 </Link>
               )}
