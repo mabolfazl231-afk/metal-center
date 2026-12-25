@@ -10,6 +10,8 @@ import ImageUploadField from "@/components/admin/ImageUploadField";
 
 export type FieldDef =
   | { key: string; label: string; type: "text" | "textarea" | "number" | "bool" | "image"; required?: boolean; hint?: string }
+  // htmlfile: یک کادر متن به‌علاوه‌ی دکمه‌ی آپلود فایل HTML (محتوای فایل داخل کادر قرار می‌گیرد)
+  | { key: string; label: string; type: "htmlfile"; required?: boolean; hint?: string }
   | { key: string; label: string; type: "select"; options: string[]; required?: boolean; hint?: string };
 
 export type CrudConfig = {
@@ -24,6 +26,8 @@ export type CrudConfig = {
   filter?: { column: string; value: string };
   addLabel: string;
   emptyText: string;
+  // قبل از ذخیره اجرا می‌شود تا بتوان مقدارهایی مثل نشانی اسلاگ را خودکار ساخت
+  beforeSave?: (payload: Record<string, unknown>) => Record<string, unknown>;
 };
 
 type Row = { id: string; sort_order?: number } & Record<string, unknown>;
@@ -87,11 +91,12 @@ export default function CrudManager({ config }: { config: CrudConfig }) {
     }
     if (config.filter) payload[config.filter.column] = config.filter.value;
     payload.sort_order = Number(form.sort_order) || 0;
+    const finalPayload = config.beforeSave ? config.beforeSave(payload) : payload;
 
     setBusy(true);
     const res = editingId
-      ? await supabase.from(config.table).update(payload).eq("id", editingId)
-      : await supabase.from(config.table).insert(payload);
+      ? await supabase.from(config.table).update(finalPayload).eq("id", editingId)
+      : await supabase.from(config.table).insert(finalPayload);
     setBusy(false);
     if (res.error) return flash("err", "ذخیره نشد: " + res.error.message);
     setShowForm(false);
@@ -141,6 +146,23 @@ export default function CrudManager({ config }: { config: CrudConfig }) {
     if (f.type === "textarea") {
       return <textarea className={INPUT} rows={4} value={String(v ?? "")} onChange={(e) => set(e.target.value)} />;
     }
+    if (f.type === "htmlfile") {
+      return (
+        <div className="space-y-2">
+          <input
+            type="file"
+            accept=".html,.htm,.txt"
+            className="block w-full text-xs file:me-3 file:rounded-lg file:border-0 file:bg-blue/10 file:px-3 file:py-2 file:font-bold file:text-blue"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              set(await file.text());
+            }}
+          />
+          <textarea className={`${INPUT} font-mono text-[12px]`} rows={10} dir="ltr" value={String(v ?? "")} onChange={(e) => set(e.target.value)} />
+        </div>
+      );
+    }
     if (f.type === "number") {
       return <input type="number" className={INPUT} value={String(v ?? "")} onChange={(e) => set(e.target.value)} />;
     }
@@ -169,7 +191,7 @@ export default function CrudManager({ config }: { config: CrudConfig }) {
         <form onSubmit={save} className="mb-6 grid gap-3 rounded-card border border-blue/30 bg-white p-5 md:grid-cols-2">
           <div className="text-sm font-extrabold md:col-span-2">{editingId ? "ویرایش" : "مورد جدید"}</div>
           {config.fields.map((f) => (
-            <div key={f.key} className={f.type === "textarea" || f.type === "image" ? "md:col-span-2" : ""}>
+            <div key={f.key} className={f.type === "textarea" || f.type === "image" || f.type === "htmlfile" ? "md:col-span-2" : ""}>
               {f.type !== "image" && f.type !== "bool" && (
                 <label className="mb-1 block text-xs font-bold text-ink/60">
                   {f.label}
