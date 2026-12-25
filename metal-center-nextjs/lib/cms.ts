@@ -50,12 +50,18 @@ export type SitePage = {
 };
 export type Article = {
   id: string;
+  slug: string | null;
   title: string;
   excerpt: string;
   body: string;
   tag: string;
+  color: string;
+  date_label: string;
   read_minutes: number;
   cover_url: string | null;
+  video_url: string;
+  meta_title: string;
+  meta_description: string;
   sort_order: number;
   published: boolean;
 };
